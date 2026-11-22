@@ -1,0 +1,21 @@
+{
+  "engine": "presidio",
+  "log_lines_scanned": 80,
+  "lines_with_pii": 1,
+  "pii_tokens": 1,
+  "by_type": {
+    "PERSON": 1
+  },
+  "lines_flagged_for_review": 0,
+  "examples": [
+    {
+      "request_id": "ee0e4938-b3a7-43eb-a83e-a47877d68486",
+      "types": [
+        "PERSON"
+      ]
+    }
+  ],
+  "g4_met": false,
+  "source": "results/query_events.jsonl",
+  "finished_at": "2026-11-03T06:12:56+1000"
+}

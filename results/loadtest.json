@@ -1,0 +1,48 @@
+{
+  "baseline": {
+    "label": "baseline",
+    "users": 10,
+    "duration_s": 300,
+    "timeout_s": 300,
+    "requests": 19,
+    "successful": 16,
+    "error_rate_pct": 15.8,
+    "timeouts": 3,
+    "status_counts": {
+      "200": 16,
+      "timeout": 3
+    },
+    "p50_s": 245.642,
+    "p95_s": 295.367,
+    "p99_s": 297.635,
+    "max_s": 298.202,
+    "mean_s": 202.519,
+    "throughput_rpm": 3.2,
+    "g1_target_met": false,
+    "url": "http://localhost:8080",
+    "finished_at": "2026-11-03T05:57:41+1000"
+  },
+  "peak": {
+    "label": "peak",
+    "users": 50,
+    "duration_s": 600,
+    "timeout_s": 300,
+    "requests": 108,
+    "successful": 8,
+    "error_rate_pct": 92.6,
+    "timeouts": 100,
+    "status_counts": {
+      "200": 8,
+      "timeout": 100
+    },
+    "p50_s": 198.252,
+    "p95_s": 283.29,
+    "p99_s": 295.61,
+    "max_s": 298.69,
+    "mean_s": 198.17,
+    "throughput_rpm": 0.8,
+    "g1_target_met": false,
+    "url": "http://localhost:8080",
+    "finished_at": "2026-11-03T06:12:42+1000"
+  }
+}

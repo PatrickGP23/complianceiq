@@ -1,0 +1,13 @@
+.venv
+.git
+models
+data
+results
+corpus
+loadtest
+evaluation
+report
+infra
+tests
+**/__pycache__
+*.gguf

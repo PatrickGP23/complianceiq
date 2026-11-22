@@ -1,0 +1,5 @@
+## APP 12 Access to personal information
+TEST FIXTURE ONLY, paraphrased and not authoritative. An organisation that holds personal information about an individual must give the individual access to that information on request. The organisation should respond within a reasonable period, generally 30 days, and must not charge an excessive amount for giving access. Exceptions apply where access would unreasonably affect the privacy of other individuals.
+
+## APP 11 Security of personal information
+TEST FIXTURE ONLY, paraphrased and not authoritative. An organisation must take reasonable steps to protect personal information it holds from misuse, interference, loss and unauthorised access. When the information is no longer needed for any permitted purpose, the organisation must take reasonable steps to destroy it or de-identify it.

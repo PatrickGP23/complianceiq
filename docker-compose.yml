@@ -1,0 +1,17 @@
+# Local run on a laptop. Put the GGUF model in ./models and build the index into ./data/index first:
+#   python -m ingest.ingest --corpus corpus --out data/index
+# The CPU limits mirror the Fargate task (2 vCPU / 8 GB) so local latency is comparable.
+services:
+  api:
+    build: .
+    image: complianceiq:local
+    ports: ["8080:8080"]
+    environment:
+      CIQ_N_THREADS: "2"
+      CIQ_LLM_BACKEND: "${CIQ_LLM_BACKEND:-llama_cpp}"
+    volumes:
+      - ./models:/models:ro
+      - ./data/index:/data/index:ro
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 8g }

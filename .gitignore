@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+models/
+data/
+*.gguf
+results/dev/
+results/answers.jsonl
+results/review_key.json
+loadtest/gatling/target/
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+
+# Not committed
+*.log
+results/query_events.jsonl
+results/run_log.txt
+corpus/**/*.pdf
+.DS_Store
+.pytest_cache/

@@ -1,0 +1,9 @@
+{
+  "_comment": "Copy to results/manual.json and fill in only what you have verified. Delete any key you cannot confirm.",
+  "m1_status": "Complete",
+  "m2_status": "Complete",
+  "ecr_tag": "<first 7 characters of the git SHA pushed by CI>",
+  "pia_complete": true,
+  "r3_status": "Closed",
+  "faithfulness_before_expansion": 0.0
+}

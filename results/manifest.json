@@ -1,0 +1,83 @@
+{
+  "version": "2026-11-03-8576733e47b2",
+  "built_at": "2026-11-02T19:06:18.908239+00:00",
+  "embedding_backend": "sentence_transformers",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "chunk_size": 500,
+  "chunk_overlap": 50,
+  "chunks": 9934,
+  "domains": [
+    "asic",
+    "fair_work",
+    "privacy"
+  ],
+  "files": [
+    {
+      "domain": "asic",
+      "file": "ASIC_RG217_Insolvent_Trading.pdf",
+      "sha256": "217d9e6c78fa40b90fa8f70f0c4100a824d65687b966eeb747d1f8ecc3428872"
+    },
+    {
+      "domain": "asic",
+      "file": "ASIC_RG271_Internal_Dispute_Resolution.pdf",
+      "sha256": "a3ab42a235957b53f67e37558558b67b93b46d57fb05146dac021b7c3d658b58"
+    },
+    {
+      "domain": "asic",
+      "file": "ASIC_RG78_Breach_Reporting.pdf",
+      "sha256": "78e0ae86bed31802c675a977a8b43349bb6a2198d660c774fa11b5246e789d85"
+    },
+    {
+      "domain": "fair_work",
+      "file": "FairWorkAct2009_C2026C00355_VOL01.pdf",
+      "sha256": "a67d6e468915628942e84da9a2694ccca038741604260cb7e7bb7c4c26c8d9e6"
+    },
+    {
+      "domain": "fair_work",
+      "file": "FairWorkAct2009_C2026C00355_VOL02.pdf",
+      "sha256": "8fcf052e5e45723f38c8dd8ca0506a55ad5b4bd376b066e61825ed8fec2472f9"
+    },
+    {
+      "domain": "fair_work",
+      "file": "FairWorkAct2009_C2026C00355_VOL03.pdf",
+      "sha256": "6c3fb829b17919644684b28c228d703f07d7afff0e5c819731009b8890881091"
+    },
+    {
+      "domain": "fair_work",
+      "file": "FairWorkAct2009_C2026C00355_VOL04.pdf",
+      "sha256": "9acce7f7435b2bc9237a261d1f3306c831cd60575ba7b601c76112df0c03b464"
+    },
+    {
+      "domain": "privacy",
+      "file": "PrivacyAct1988_C2026C00227.pdf",
+      "sha256": "443e895f1e1536763af78e4553d469b0857a84553ca0c011ed796a623f954e38"
+    }
+  ],
+  "skipped_duplicates": [
+    {
+      "domain": "asic",
+      "file": "C2026C00227.pdf",
+      "duplicate_of": "privacy/PrivacyAct1988_C2026C00227.pdf"
+    },
+    {
+      "domain": "fair_work",
+      "file": "C2026C00355VOL01.pdf",
+      "duplicate_of": "fair_work/FairWorkAct2009_C2026C00355_VOL01.pdf"
+    },
+    {
+      "domain": "fair_work",
+      "file": "C2026C00355VOL02.pdf",
+      "duplicate_of": "fair_work/FairWorkAct2009_C2026C00355_VOL02.pdf"
+    },
+    {
+      "domain": "fair_work",
+      "file": "C2026C00355VOL03.pdf",
+      "duplicate_of": "fair_work/FairWorkAct2009_C2026C00355_VOL03.pdf"
+    },
+    {
+      "domain": "fair_work",
+      "file": "C2026C00355VOL04.pdf",
+      "duplicate_of": "fair_work/FairWorkAct2009_C2026C00355_VOL04.pdf"
+    }
+  ]
+}
