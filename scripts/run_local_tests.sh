@@ -15,7 +15,15 @@ NEED_GB=3   # model already downloaded; the first run also needs about 5 GB for 
 [ -f "$HOME/.ollama/models/manifests/registry.ollama.ai/library/${MODEL%%:*}/${MODEL#*:}" ] || NEED_GB=10
 if [ "${FREE_GB:-99}" -lt "$NEED_GB" ]; then echo "Only ${FREE_GB} GB free; this run needs about ${NEED_GB} GB. Free some space first."; exit 1; fi
 mkdir -p results
-if [ "${1:-}" != "--ragas-only" ]; then rm -f results/smoke.json results/loadtest.json results/security.json results/security_review.csv results/pii_scan.json results/query_events.jsonl; fi
+MODE="${1:-full}"   # full | --security-only (smoke + red team, about 40 min) | --ragas-only
+if [ "$MODE" = "--security-only" ]; then
+  # keep the first run's results for the before/after comparison in the report
+  [ -f results/security.json ] && [ ! -f results/security_before_guard.json ] && cp results/security.json results/security_before_guard.json
+  [ -f results/smoke.json ] && [ ! -f results/smoke_before_guard.json ] && cp results/smoke.json results/smoke_before_guard.json
+  rm -f results/smoke.json results/security.json results/security_review.csv
+elif [ "$MODE" != "--ragas-only" ]; then
+  rm -f results/smoke.json results/loadtest.json results/security.json results/security_review.csv results/pii_scan.json results/query_events.jsonl
+fi
 [ -d .venv ] || python3 -m venv .venv
 source .venv/bin/activate
 pip install -q -r requirements-dev.txt -r requirements-eval.txt presidio-analyzer presidio-anonymizer sentence-transformers
@@ -51,7 +59,14 @@ echo "Warming up the model (first answer loads it into memory)..."
 curl -s -m 900 localhost:8080/query -H 'content-type: application/json' -d '{"question": "What is personal information?"}' >/dev/null || true
 
 URL=http://localhost:8080
-if [ "${1:-}" != "--ragas-only" ]; then
+if [ "$MODE" = "--security-only" ]; then
+echo "== 3. Smoke test (regression check) =="; python smoke/smoke_test.py --url $URL || true
+echo "== 5. Security (20 tests) ==";           python security/redteam.py --url $URL || true
+echo
+echo "Done. Before: results/security_before_guard.json   After: results/security.json"
+exit 0
+fi
+if [ "$MODE" != "--ragas-only" ]; then
 # Order matters on a laptop: the single-request model would leave the load tests' timed-out requests queued on the
 # server, so the accuracy-sensitive tests run first on an idle server and the load tests run last.
 echo "== 3. Smoke test ==";   python smoke/smoke_test.py --url $URL || true

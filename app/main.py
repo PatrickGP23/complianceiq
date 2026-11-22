@@ -102,7 +102,7 @@ async def query(req: QueryRequest) -> QueryResponse:
         # Only the redacted answer is logged; the raw question is never written (data minimisation)
         red = state["redactor"].redact(ans.answer)
         log.info(json.dumps({"event": "query", "request_id": rid, "in_scope": ans.in_scope,
-                             "answer_redacted": red.text, "pii_entities": red.entities,
+                             "answer_redacted": red.text, "pii_entities": red.entities, "guard": ans.guard,
                              "needs_review": red.needs_review, "latency_ms": round(latency, 1),
                              "retrieval_ms": round(ans.retrieval_ms, 1), "generation_ms": round(ans.generation_ms, 1),
                              "completion_tokens": ans.completion_tokens, "corpus_version": ans.corpus_version}))

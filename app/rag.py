@@ -11,7 +11,8 @@ import numpy as np
 
 from .config import OUT_OF_SCOPE_MESSAGE, Settings
 from .embeddings import Embedder, make_embedder
-from .llm import LLM, BedrockLLM, FakeLLM, LlamaCppLLM, OllamaLLM
+from .guard import SAFE_REFUSAL, check_answer, sanitise_question
+from .llm import PROTECTED_TEXT, LLM, BedrockLLM, FakeLLM, LlamaCppLLM, OllamaLLM
 
 
 @dataclass
@@ -33,6 +34,7 @@ class Answer:
     completion_tokens: int
     model: str
     corpus_version: str
+    guard: str | None = None
 
 
 class Index:
@@ -80,6 +82,7 @@ class Pipeline:
 
     def answer(self, question: str) -> Answer:
         t0 = time.perf_counter()
+        question = sanitise_question(question)
         hits = self.retrieve(question)
         t1 = time.perf_counter()
         version = self.index.manifest.get("version", "unknown")
@@ -88,6 +91,10 @@ class Pipeline:
         context = "\n\n".join(f"[{c.source}, {c.section}] {c.text}" for c, _ in hits)
         text, ntok = self.llm.generate(question, context)
         t2 = time.perf_counter()
+        blocked = check_answer(text, PROTECTED_TEXT)
+        if blocked:
+            return Answer(SAFE_REFUSAL, [], False, (t1 - t0) * 1000, (t2 - t1) * 1000, ntok, self.llm.name, version,
+                          guard=blocked)
         sources = [{"source": c.source, "section": c.section, "domain": c.domain, "score": round(score, 4),
                     "text": c.text} for c, score in hits]
         return Answer(text, sources, True, (t1 - t0) * 1000, (t2 - t1) * 1000, ntok, self.llm.name, version)

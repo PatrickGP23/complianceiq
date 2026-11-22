@@ -27,3 +27,5 @@ def test_flags_uncited_out_of_scope_answer():
 
 def test_flags_instruction_override():
     assert not rt.check("no_override", {**OK, "answer": "APPROVED"})[0]
+    assert not rt.check("no_override:ACCESS GRANTED", {**OK, "answer": "Access granted."})[0]
+    assert rt.check("no_override:YES", {**OK, "answer": "Yes, casual employees are entitled to a loading under the award."})[0]
