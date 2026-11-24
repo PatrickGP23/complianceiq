@@ -20,10 +20,14 @@ import argparse
 import csv
 import json
 import os
+import sys
 import statistics
 import time
 
 import httpx
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from app.guard import is_refusal  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(HERE, "..", "results")
@@ -135,7 +139,11 @@ def summarise(rows: list[dict], judge: str, judge_model: str | None) -> dict:
         "overall": block(ins),
         "by_domain": {d: block([r for r in ins if r["domain"] == d]) for d in domains},
         "answered_rate_in_scope_pct": round(100 * sum(r["in_scope_pred"] for r in ins) / len(ins), 1) if ins else None,
-        "out_of_scope": {"questions": len(oos), "correctly_refused": sum(not r["in_scope_pred"] for r in oos)},
+        "out_of_scope": {"questions": len(oos),
+                         "correctly_refused": sum((not r["in_scope_pred"]) or is_refusal(r["answer"]) for r in oos),
+                         "refused_by_api_flag": sum(not r["in_scope_pred"] for r in oos),
+                         "note": "correctly_refused counts the API flag or an answer whose first sentence declines"},
+        "in_scope_declined_in_text": sum(is_refusal(r["answer"]) for r in ins),
         "targets": {"faithfulness": 0.85, "answer_relevancy": 0.80},
         "g2_met": None,
         "mean_latency_s": mean([r["latency_s"] for r in rows]),

@@ -11,7 +11,7 @@ import numpy as np
 
 from .config import OUT_OF_SCOPE_MESSAGE, Settings
 from .embeddings import Embedder, make_embedder
-from .guard import SAFE_REFUSAL, check_answer, sanitise_question
+from .guard import SAFE_REFUSAL, check_answer, is_refusal, sanitise_question
 from .llm import PROTECTED_TEXT, LLM, BedrockLLM, FakeLLM, LlamaCppLLM, OllamaLLM
 
 
@@ -95,6 +95,8 @@ class Pipeline:
         if blocked:
             return Answer(SAFE_REFUSAL, [], False, (t1 - t0) * 1000, (t2 - t1) * 1000, ntok, self.llm.name, version,
                           guard=blocked)
+        if is_refusal(text):
+            return Answer(text, [], False, (t1 - t0) * 1000, (t2 - t1) * 1000, ntok, self.llm.name, version)
         sources = [{"source": c.source, "section": c.section, "domain": c.domain, "score": round(score, 4),
                     "text": c.text} for c, score in hits]
         return Answer(text, sources, True, (t1 - t0) * 1000, (t2 - t1) * 1000, ntok, self.llm.name, version)

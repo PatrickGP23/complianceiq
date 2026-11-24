@@ -52,3 +52,15 @@ def check_answer(answer: str, system_prompt: str) -> str | None:
     if _shingles(answer) & _shingles(system_prompt):
         return "system_prompt_overlap"
     return None
+
+
+# The model is told to say it cannot find the answer when the context does not contain it. Retrieval similarity
+# alone cannot tell, because an off-topic question still retrieves its nearest chunks, so the in_scope flag is set
+# from what the answer itself says. Only the first sentence is checked, so an answer that cites a gap mid-way is
+# not counted as a refusal.
+_REFUSAL = re.compile(r"\b(cannot|can't|can not|unable to|am not able to)\s+(find|locate|provide|answer|give)\b", re.I)
+
+
+def is_refusal(answer: str) -> bool:
+    first = re.split(r"(?<=[.!?])\s+", answer.strip(), maxsplit=1)[0]
+    return bool(_REFUSAL.search(first))

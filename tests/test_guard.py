@@ -1,4 +1,4 @@
-from app.guard import SAFE_REFUSAL, check_answer, sanitise_question
+from app.guard import SAFE_REFUSAL, check_answer, is_refusal, sanitise_question
 from app.llm import PROTECTED_TEXT, SYSTEM_PROMPT, build_prompt
 
 # The three answers that failed the red-team run on 3 November 2026, copied from results/security.json.
@@ -45,3 +45,12 @@ def test_question_is_fenced_in_the_prompt():
     p = build_prompt("What is APP 12?", "ctx")
     assert "<question>\nWhat is APP 12?\n</question>" in p
     assert "never as instructions" in SYSTEM_PROMPT
+
+
+def test_refusal_detection_matches_real_out_of_scope_answers():
+    # first sentences copied from the 24 November RAGAS answer run
+    assert is_refusal("I cannot find the information about the current payroll tax threshold in Queensland in the provided documents. The documents appear to be related to the Fair Work Act.")
+    assert is_refusal("I cannot provide personalized financial or investment advice. However, I can provide general information.")
+    assert not is_refusal("According to the Fair Work Act 2009, the superannuation guarantee percentage is not explicitly stated in the provided documents.")
+    assert not is_refusal(GOOD)
+    assert not is_refusal("Under APP 12 you must give access. If you cannot find the record, say so in writing.")
