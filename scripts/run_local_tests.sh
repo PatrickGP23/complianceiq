@@ -26,9 +26,20 @@ elif [ "$MODE" != "--ragas-only" ]; then
 fi
 [ -d .venv ] || python3 -m venv .venv
 source .venv/bin/activate
-pip install -q -r requirements-dev.txt -r requirements-eval.txt presidio-analyzer presidio-anonymizer sentence-transformers
-python -m spacy download en_core_web_lg -q || true
-ollama pull "$MODEL"
+# Only touch the network when something is missing, so a rerun works offline.
+REQ_HASH=$(cat requirements-dev.txt requirements-eval.txt | shasum | cut -c1-12)
+if [ "$(cat .venv/.req_hash 2>/dev/null)" != "$REQ_HASH" ]; then
+  pip install -q -r requirements-dev.txt -r requirements-eval.txt presidio-analyzer presidio-anonymizer sentence-transformers
+  echo "$REQ_HASH" > .venv/.req_hash
+else
+  echo "Python packages already installed"
+fi
+python -c "import en_core_web_lg" 2>/dev/null || python -m spacy download en_core_web_lg -q || true
+if [ -f "$HOME/.ollama/models/manifests/registry.ollama.ai/library/${MODEL%%:*}/${MODEL#*:}" ]; then
+  echo "Model $MODEL already downloaded"
+else
+  ollama pull "$MODEL"
+fi
 
 echo "== 1. Index =="
 python -m ingest.ingest --corpus corpus --out data/index
@@ -80,8 +91,15 @@ echo "== 7. PII scan of every stored log line =="
 fi
 if [ -f evaluation/gold_set.csv ] && python evaluation/validate_gold_set.py evaluation/gold_set.csv; then
   echo "== 8. RAGAS =="
-  ollama pull "$JUDGE"; ollama pull nomic-embed-text
-  python evaluation/run_ragas.py --url $URL --gold evaluation/gold_set.csv --judge ollama --judge-model "$JUDGE"
+  if [ -n "${OPENAI_API_KEY:-}" ]; then
+    # Answers come from the local model; only the scoring of those answers goes to the OpenAI judge.
+    echo "Judge: OpenAI gpt-4o-mini (OPENAI_API_KEY is set)"
+    python evaluation/run_ragas.py --url $URL --gold evaluation/gold_set.csv --judge openai --judge-model gpt-4o-mini
+  else
+    echo "Judge: local Ollama $JUDGE (slow on an 8 GB laptop; set OPENAI_API_KEY to use gpt-4o-mini)"
+    ollama pull "$JUDGE"; ollama pull nomic-embed-text
+    python evaluation/run_ragas.py --url $URL --gold evaluation/gold_set.csv --judge ollama --judge-model "$JUDGE"
+  fi
   echo "== 9. Baseline sheet =="
   python evaluation/tfidf_baseline.py --index data/index --answers results/answers.jsonl
 else

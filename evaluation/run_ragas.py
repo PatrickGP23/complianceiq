@@ -36,19 +36,43 @@ def load_gold(path: str) -> list[dict]:
     return rows
 
 
-def collect(url: str, rows: list[dict], api_key: str, timeout: float) -> list[dict]:
+def collect(url: str, rows: list[dict], api_key: str, timeout: float, path: str) -> list[dict]:
+    """Query the API for each gold question, appending every answer to `path` as soon as it arrives.
+
+    A rerun skips questions already in the file, so an interrupted laptop run resumes where it stopped. A request
+    that fails is recorded with an error and retried on the next run instead of aborting the whole collection.
+    """
     headers = {"x-api-key": api_key} if api_key else {}
-    out = []
-    with httpx.Client(timeout=timeout) as c:
-        for i, r in enumerate(rows, 1):
+    done = {}
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            r = json.loads(line)
+            if not r.get("error"):
+                done[r["id"]] = r
+    todo = [r for r in rows if r["id"] not in done]
+    print(f"{len(done)} answers already collected, {len(todo)} to go")
+    with httpx.Client(timeout=timeout) as c, open(path, "a", encoding="utf-8") as f:
+        for i, r in enumerate(todo, 1):
             t0 = time.perf_counter()
-            resp = c.post(url.rstrip("/") + "/query", json={"question": r["question"], "include_contexts": True}, headers=headers)
-            resp.raise_for_status()
-            b = resp.json()
-            out.append({**r, "answer": b["answer"], "contexts": b.get("contexts") or [], "in_scope_pred": b["in_scope"],
-                        "latency_s": round(time.perf_counter() - t0, 2)})
-            print(f"[{i}/{len(rows)}] {out[-1]['latency_s']}s  {r['id']}")
-    return out
+            try:
+                resp = c.post(url.rstrip("/") + "/query", json={"question": r["question"], "include_contexts": True},
+                              headers=headers)
+                resp.raise_for_status()
+                b = resp.json()
+                rec = {**r, "answer": b["answer"], "contexts": b.get("contexts") or [], "in_scope_pred": b["in_scope"],
+                       "latency_s": round(time.perf_counter() - t0, 2)}
+                done[r["id"]] = rec
+            except httpx.HTTPError as exc:
+                rec = {**r, "error": type(exc).__name__, "latency_s": round(time.perf_counter() - t0, 2)}
+            f.write(json.dumps(rec) + "\n")
+            f.flush()
+            print(f"[{len(done)}/{len(rows)}] {rec['latency_s']}s  {r['id']}{'  ' + rec['error'] if 'error' in rec else ''}",
+                  flush=True)
+    missing = [r["id"] for r in rows if r["id"] not in done]
+    if missing:
+        raise SystemExit(f"{len(missing)} questions failed ({', '.join(missing[:8])}...). Run the same command again "
+                         "to retry only those; answers already collected are kept.")
+    return [done[r["id"]] for r in rows]
 
 
 def make_judge(kind: str, model: str | None):
@@ -133,10 +157,7 @@ def main() -> None:
     if a.answers:
         rows = [json.loads(l) for l in open(a.answers)]
     else:
-        rows = collect(a.url, load_gold(a.gold), a.api_key, a.timeout)
-        with open(os.path.join(RESULTS, "answers.jsonl"), "w") as f:
-            for r in rows:
-                f.write(json.dumps(r) + "\n")
+        rows = collect(a.url, load_gold(a.gold), a.api_key, a.timeout, os.path.join(RESULTS, "answers.jsonl"))
     rows = score(rows, a.judge, a.judge_model)
     summary = summarise(rows, a.judge, a.judge_model)
     o = summary["overall"]
