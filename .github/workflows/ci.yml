@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # manual run, used for the image build once the AWS deployment (M1) starts
 
 permissions:
   contents: read
@@ -38,6 +39,9 @@ jobs:
       - run: terraform validate
 
   build-scan-push:
+    # Builds the container image, scans it and pushes to ECR. It needs the AWS deploy role, so it only runs when
+    # started by hand (Actions > ci > Run workflow) after the AWS account is set up; see report Table 5, M1.
+    if: github.event_name == 'workflow_dispatch'
     needs: [test, terraform]
     runs-on: ubuntu-latest
     steps:
