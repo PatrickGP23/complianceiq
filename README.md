@@ -1,4 +1,4 @@
-# ComplianceIQ: production deployment (ITA602, Group 8)
+# ComplianceIQ: production deployment (ITA602, Group 6)
 
 Retrieval-augmented compliance guidance for Australian SMEs, packaged as a containerised REST API on AWS
 ECS Fargate behind an Application Load Balancer and API Gateway, with Presidio log redaction, a RAGAS
@@ -127,8 +127,8 @@ Save five real screenshots as `screenshots/B1.png` (Teams stand-up), `B2.png` (S
 and keep only what you have verified. Then:
 
 ```bash
-python report/fill_report.py --report report/ITA602_A3_Group8_ComplianceIQ_Final_Report.docx \
-  --results results --screenshots screenshots --out report/ITA602_A3_Group8_ComplianceIQ_Final_Report_filled.docx
+python report/fill_report.py --report report/ITA602_A3_Group6_ComplianceIQ_Final_Report.docx \
+  --results results --screenshots screenshots --out report/ITA602_A3_Group6_ComplianceIQ_Final_Report_filled.docx
 ```
 
 Every slot with a measured value is filled and un-highlighted; anything still yellow has no evidence yet.

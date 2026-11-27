@@ -31,7 +31,7 @@ def main() -> None:
     info = wb.active
     info.title = "How to verify"
     lines = [
-        "Gold-set verification (ITA602 Assessment 3, Group 8)",
+        "Gold-set verification (ITA602 Assessment 3, Group 6)",
         "",
         "Each row is one draft question with a reference answer drafted by AI from the indexed documents.",
         "Column G shows the exact text of the cited section, taken from the same PDFs the system indexes.",

@@ -6,8 +6,8 @@ a measured value stays yellow, so nothing unmeasured can slip into the submissio
 screenshots/B1.png ... B5.png replace the [SCREENSHOT Bn] slots. The word count on the cover is recomputed.
 
 Usage:
-  python report/fill_report.py --report report/ITA602_A3_Group8_ComplianceIQ_Final_Report.docx \
-      --results results --screenshots screenshots --out report/ITA602_A3_Group8_ComplianceIQ_Final_Report_filled.docx
+  python report/fill_report.py --report report/ITA602_A3_Group6_ComplianceIQ_Final_Report.docx \
+      --results results --screenshots screenshots --out report/ITA602_A3_Group6_ComplianceIQ_Final_Report_filled.docx
 
 results/ files used (all optional):
   smoke.json (smoke/smoke_test.py)       loadtest.json (loadtest/loadtest.py, labels "baseline" and "peak")
