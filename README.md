@@ -4,7 +4,7 @@ Retrieval-augmented generation (RAG) assistant that answers plain-English compli
 
 ## The problem
 
-Small business owners have to follow the Fair Work Act, the Privacy Act and ASIC guidance, but these documents run to thousands of pages and legal advice is expensive. A general chatbot can answer confidently and still be wrong. ComplianceIQ only answers from the loaded regulatory text, cites the section it used, refuses questions outside its scope, and always adds a disclaimer that it is not legal advice.
+Small business owners have to follow the Fair Work Act, the Privacy Act, ATO guidelines and ASIC guidance, but these documents run to thousands of pages and legal advice is expensive. A general chatbot can answer confidently and still be wrong. ComplianceIQ only answers from the loaded regulatory text, cites the section it used, refuses questions outside its scope, and always adds a disclaimer that it is not legal advice.
 
 ## How it works
 
